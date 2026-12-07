@@ -5,8 +5,10 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
 const slug = process.argv[2];
 const dir = path.join(__dirname, 'build', slug);
 const tl = JSON.parse(fs.readFileSync(path.join(dir, 'timeline.json')));
-let svg = fs.readFileSync(path.join(__dirname, '../../assets/ai-avatar-modern.svg'), 'utf8');
-svg = svg.replace('<?xml', '<!--').replace('    <!-- earpiece', '    <ellipse id="mo" cx="260" cy="275" rx="14" ry="0" fill="#3d0b1c"/>\n    <!-- earpiece');
+// AVATAR=maya-human uses the natural-look Maya; default is the neon AI look.
+const avatar = process.env.AVATAR || 'ai-avatar-modern';
+let svg = fs.readFileSync(path.join(__dirname, '../../assets', avatar + '.svg'), 'utf8');
+if (!svg.includes('id="mo"')) svg = svg.replace('    <!-- earpiece', '    <ellipse id="mo" cx="260" cy="275" rx="14" ry="0" fill="#3d0b1c"/>\n    <!-- earpiece');
 const html = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8').replace('__AVATAR__', svg);
 fs.writeFileSync(path.join(dir, 'page.html'), html);
 const outDir = path.join(__dirname, 'out'); fs.mkdirSync(outDir, { recursive: true });

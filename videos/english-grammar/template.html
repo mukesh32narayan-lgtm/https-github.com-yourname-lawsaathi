@@ -81,7 +81,10 @@ window.render=st=>{
  card.style.opacity=st.fade;
  const cap=document.getElementById("cap");cap.textContent=st.cap;cap.className=st.cap.length>150?"small":"";
  document.getElementById("pbar").style.width=(st.p*100)+"%";
- const m=document.getElementById("mo");if(m)m.setAttribute("ry",(st.amp*9).toFixed(2));
+ const m=document.getElementById("mo"),jaw=document.getElementById("jaw");
+ if(jaw){jaw.setAttribute("transform",`translate(0 ${(st.amp*4.5).toFixed(2)})`);if(m)m.setAttribute("ry",st.amp>0.02?(st.amp*4.5+2).toFixed(2):"0");}
+ else if(m)m.setAttribute("ry",(st.amp*9).toFixed(2));
+ const blink=(st.T%4.3)<0.13?1:0;for(const id of["lidL","lidR"]){const e=document.getElementById(id);if(e)e.setAttribute("opacity",blink)}
  const av=document.getElementById("avatar");av.style.transform=`translateY(${Math.sin(st.T*1.3)*3}px)`;
 };
 </script></body></html>
