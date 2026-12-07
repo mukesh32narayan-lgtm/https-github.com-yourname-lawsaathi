@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden}
+body{font-family:Inter,"DejaVu Sans",sans-serif;color:#f3f0ff;background:radial-gradient(circle at 16% 34%,#3a1450 0,#1b1033 42%,#0b0a1a 100%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(94,242,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,242,255,.05) 1px,transparent 1px);background-size:48px 48px}
+#left{position:absolute;left:30px;top:56px;width:350px;text-align:center}
+#avatar{width:300px;height:300px;margin:0 auto}
+#avatar svg{width:100%;height:100%;display:block}
+.name{margin-top:16px;font-family:"Inter Display",Inter,sans-serif;font-weight:800;font-size:28px}
+.role{font-size:17px;color:#b9b2d6;margin-top:4px}
+.series{margin-top:26px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#5ef2ff}
+.prog{margin:10px auto 0;width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#5ef2ff,#b46bff,#ff5c9a)}
+#card{position:absolute;left:404px;top:40px;right:36px;height:530px;background:rgba(18,14,38,.78);border:1px solid rgba(180,107,255,.35);border-radius:28px;padding:34px 44px;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+.kicker{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#5ef2ff;font-weight:700}
+h1{font-family:"Inter Display",Inter,sans-serif;font-size:58px;line-height:1.05;font-weight:800;margin-top:18px;background:linear-gradient(90deg,#fff,#d9c6ff);-webkit-background-clip:text;color:transparent}
+h2{font-family:"Inter Display",Inter,sans-serif;font-size:36px;font-weight:800;margin:10px 0 22px}
+.sub{font-size:24px;color:#cfc8ea;margin-top:18px;line-height:1.4}
+ul{list-style:none}
+li.b{font-size:25px;line-height:1.35;margin:0 0 18px;padding-left:34px;position:relative}
+li.b:before{content:"";position:absolute;left:4px;top:12px;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#5ef2ff,#b46bff)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.c{border-radius:14px;padding:10px 16px;background:rgba(255,255,255,.04);border-left:5px solid var(--k)}
+.c b{font-size:21px;color:var(--k)}
+.c span{font-size:16px;color:#cfc8ea;display:block;margin-top:2px}
+.c em{font-style:normal;font-size:16px;color:#fff;opacity:.9}
+.sent{display:flex;flex-wrap:wrap;gap:30px 16px;margin-top:40px;align-items:flex-start}
+.w{text-align:center}
+.w .t{font-size:38px;font-weight:700;padding:2px 4px;border-bottom:4px solid transparent}
+.w .l{font-size:15px;font-weight:700;margin-top:6px;text-transform:uppercase;letter-spacing:.06em;height:18px}
+table{border-collapse:collapse;width:100%;font-size:22px}
+th{text-align:left;color:#5ef2ff;font-size:15px;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.15)}
+td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+td:first-child{font-weight:700}
+.q{font-size:28px;line-height:1.35;margin:6px 0 24px}
+.q mark{background:none;color:#ffc857;border-bottom:3px solid #ffc857}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.o{font-size:24px;padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1)}
+.o .k{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:rgba(255,255,255,.1);margin-right:12px;font-weight:800;font-size:18px}
+.o.ok{border-color:#7cf29a;background:rgba(124,242,154,.14)}
+.o.ok .k{background:#7cf29a;color:#0b0a1a}
+.o.dim{opacity:.35}
+.timer{margin-top:22px;font-size:20px;color:#ffc857}
+.fix{margin-bottom:16px;padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.04)}
+.fix .x{font-size:23px;color:#ff8fa8;text-decoration:line-through;text-decoration-thickness:2px}
+.fix .y{font-size:23px;color:#7cf29a;font-weight:700;margin-top:4px}
+.fix .y:before{content:"✓  "}
+.fix .why{font-size:16px;color:#b9b2d6;margin-top:4px}
+#cap{position:absolute;left:36px;right:36px;bottom:22px;height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 40px;border-radius:20px;background:rgba(5,4,14,.7);font-size:24px;line-height:1.35;color:#fff}
+#cap.small{font-size:20px}
+</style></head><body><div class="grid"></div>
+<div id="left"><div id="avatar">__AVATAR__</div><div class="name">Maya</div><div class="role">your AI English teacher</div>
+<div class="series">English Grammar Series</div><div class="prog"><i id="pbar"></i></div></div>
+<div id="card"></div><div id="cap"></div>
+<script>
+const C={noun:"#5ef2ff",pronoun:"#8fb8ff",verb:"#ff5c9a",adjective:"#ffc857",adverb:"#ff8a4c",preposition:"#7cf29a",conjunction:"#c08bff",interjection:"#ff6b6b"};
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+function animS(isNew,t){if(!isNew)return "";const e=ease(t/0.5);return `opacity:${e};transform:translateY(${(1-e)*18}px)`}
+function anim(isNew,t){return `style="${animS(isNew,t)}"`}
+function scene(s,r,t){
+ const nw=i=>i===r-1;
+ let h="";
+ if(s.kicker)h+=`<div class="kicker">${s.kicker}</div>`;
+ switch(s.type){
+ case"title":h+=`<h1>${s.title}</h1><div class="sub">${s.subtitle||""}</div>`;
+   if(s.items)h+=`<ul style="margin-top:34px">${s.items.slice(0,r).map((x,i)=>`<li class="b" ${anim(nw(i),t)}>${x}</li>`).join("")}</ul>`;break;
+ case"bullets":h+=`<h2>${s.heading}</h2><ul>${s.items.slice(0,r).map((x,i)=>`<li class="b" ${anim(nw(i),t)}>${x}</li>`).join("")}</ul>`;break;
+ case"cards":h+=`<h2>${s.heading}</h2><div class="cards">${s.items.slice(0,r).map((x,i)=>`<div class="c" style="--k:${C[x.k]||x.k};${animS(nw(i),t)}"><b>${x.name}</b><span>${x.desc}</span><em>${x.ex}</em></div>`).join("")}</div>`;break;
+ case"sentence":h+=`<h2>${s.heading}</h2><div class="sent">${s.words.map(w=>{const on=w.g!==undefined&&w.g<r;const col=on?C[w.k]:"transparent";const isN=w.g===r-1;const o=isN?ease(t/0.5):1;
+   return `<div class="w"><div class="t" style="border-color:${col};color:${on?C[w.k]:"#fff"}">${w.w}</div><div class="l" style="color:${C[w.k]};opacity:${on?o:0}">${w.k||""}</div></div>`}).join("")}</div>`;break;
+ case"table":h+=`<h2>${s.heading}</h2><table><tr>${s.cols.map(c=>`<th>${c}</th>`).join("")}</tr>${s.rows.slice(0,r).map((row,i)=>`<tr ${anim(nw(i),t)}>${row.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;break;
+ case"fixes":h+=`<h2>${s.heading}</h2>${s.items.slice(0,r).map((x,i)=>`<div class="fix" ${anim(nw(i),t)}><div class="x">${x.wrong}</div><div class="y">${x.right}</div><div class="why">${x.why}</div></div>`).join("")}`;break;
+ case"quiz":{h+=`<div class="q">${s.question}</div><div class="opts">${s.options.map((o,i)=>{let cl="o";if(r>=2)cl+=i===s.answer?" ok":" dim";return `<div class="${cl}"><span class="k">${"ABCD"[i]}</span>${o}</div>`}).join("")}</div>`;
+   if(r===1)h+=`<div class="timer">⏳ Think… ${Math.max(1,Math.ceil(s.pause-t))}</div>`;break;}
+ }
+ return h;
+}
+window.render=st=>{
+ const card=document.getElementById("card");
+ card.innerHTML=scene(st.s,st.r,st.t);
+ card.style.opacity=st.fade;
+ const cap=document.getElementById("cap");cap.textContent=st.cap;cap.className=st.cap.length>150?"small":"";
+ document.getElementById("pbar").style.width=(st.p*100)+"%";
+ const m=document.getElementById("mo");if(m)m.setAttribute("ry",(st.amp*9).toFixed(2));
+ const av=document.getElementById("avatar");av.style.transform=`translateY(${Math.sin(st.T*1.3)*3}px)`;
+};
+</script></body></html>
