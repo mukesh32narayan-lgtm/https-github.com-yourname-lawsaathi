@@ -7,3 +7,16 @@ Live site (after GitHub Pages is switched on): https://mukesh32narayan-lgtm.gith
 - `index.html`: the whole site (styles and script included)
 - WhatsApp number for enquiries: set in `CONFIG` near the bottom of `index.html`
 - `sitemap.xml`: for Google Search Console
+
+## LawSaathi Advocate diary (`advocate/`)
+
+A case-diary web app for advocates. Open `advocate/index.html` (or `/advocate/` on GitHub Pages).
+
+- **Today**: the day's board sorted by item number, one-tap Join VC, record what happened, the order and the next date; tomorrow's digest for WhatsApp
+- **Cases**: register with court, room, item, CNR, client and a dated status log; filters for today, next 7 days, update pending, disposed
+- **VC links**: Supreme Court, all 25 High Courts and the 7 Delhi district court complexes, with links to each court's official site and eCourts status; save your own courtroom VC links
+- **Alerts**: listed today or tomorrow, hearings left without an update, orders recorded with next date, each with a "send to client" WhatsApp message; notification preferences
+- **Templates**: adjournment, exemption (BNSS 228/355), regular bail (BNSS 483), vakalatnama, Section 138 NI Act notice, client update; fill from a case, copy, print, WhatsApp or email; add your own with `{{fields}}`
+- **Judgments**: starter set of landmark SC and HC rulings with holdings; add recent ones and share them
+
+Data stays in the browser (localStorage). Automatic order and next-date fetching by CNR, and scheduled WhatsApp/email/SMS delivery, need a server connected to eCourts and a messaging provider; the app is laid out for that but does not do it yet.
