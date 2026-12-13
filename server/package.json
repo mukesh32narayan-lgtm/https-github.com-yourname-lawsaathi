@@ -1,0 +1,16 @@
+{
+  "name": "lawsaathi-advocate-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "test": "node --test test/unit.test.js",
+    "e2e": "node test/e2e.mjs",
+    "db:local": "wrangler d1 execute lawsaathi-advocate --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute lawsaathi-advocate --remote --file=schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

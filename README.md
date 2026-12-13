@@ -19,4 +19,8 @@ A case-diary web app for advocates. Open `advocate/index.html` (or `/advocate/` 
 - **Templates**: adjournment, exemption (BNSS 228/355), regular bail (BNSS 483), vakalatnama, Section 138 NI Act notice, client update; fill from a case, copy, print, WhatsApp or email; add your own with `{{fields}}`
 - **Judgments**: starter set of landmark SC and HC rulings with holdings; add recent ones and share them
 
-Data stays in the browser (localStorage). Automatic order and next-date fetching by CNR, and scheduled WhatsApp/email/SMS delivery, need a server connected to eCourts and a messaging provider; the app is laid out for that but does not do it yet.
+Data stays in the browser (localStorage) until you connect the server.
+
+## Server (`server/`)
+
+A Cloudflare Worker with a D1 database: sign-in by WhatsApp code, sync of matters, order and next-date checks by CNR through a case-status provider, and WhatsApp Business alerts (evening digest, new order, missing update, client update). Setup in `server/README.md`.

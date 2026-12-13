@@ -1,0 +1,12 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+DEV_MODE=1
+WHATSAPP_DRY_RUN=1
+ALLOWED_ORIGINS=*
+# Live WhatsApp (set with `npx wrangler secret put NAME` in production):
+# WHATSAPP_TOKEN=
+# WHATSAPP_PHONE_NUMBER_ID=
+# WHATSAPP_APP_SECRET=
+# WHATSAPP_VERIFY_TOKEN=
+# eCourts data provider (ECOURTS_PROVIDER=http):
+# ECOURTS_API_URL=
+# ECOURTS_API_KEY=

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LawSaathi Advocate Diary</title>
-<meta name="claude:search" content="A case diary app for Indian advocates: today's hearing board, a case register with dated status entries, a directory of video-conferencing pages for the Supreme Court, every High Court and Delhi district court complexes, hearing and order alerts, fill-in drafting templates and a shareable judgment library. Black and white with a red-tape accent, like a court brief.">
+<meta name="claude:search" content="A case diary app for Indian advocates: today's hearing board, a case register with dated status entries, a directory of video-conferencing pages for the Supreme Court, every High Court and Delhi district court complexes, hearing and order alerts sent on WhatsApp through an optional server, fill-in drafting templates and a shareable judgment library. Black and white with a red-tape accent, like a court brief.">
 <meta name="theme-color" content="#141414">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +14,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--paper:light-dark(#f6f6f4,#18191c);--ink:light-dark(#121212,#f1f1ee);--soft:light-dark(#5b5d62,#a9abb0);--rule:light-dark(#e3e3e0,#2c2e33);--coat:#141414;--tape:light-dark(#c8102e,#ff5468);--tapebg:light-dark(#fde8eb,#3a1519);--ok:light-dark(#11663f,#5fd39a);--warn:light-dark(#8a5a00,#f0b84a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
@@ -221,7 +222,7 @@ footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}
 <section class="view band" id="v-alerts">
   <div class="wrap two">
     <div>
-      <div class="head"><div><h1>Alerts</h1><p>Hearings due, orders recorded and next dates fixed, ready to forward to clients.</p></div></div>
+      <div class="head"><div><h1>Alerts</h1><p>Hearings due, orders recorded and next dates fixed, ready to forward to clients. Connect the server to have these sent on WhatsApp by themselves.</p></div></div>
       <div id="alertList"></div>
     </div>
     <aside class="grid">
@@ -234,9 +235,26 @@ footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}
         <label>Digest time<input type="time" id="nTime"></label>
         <label>WhatsApp number<input id="nWa" inputmode="tel" placeholder="98xxxxxxxx"></label>
         <label>Email<input id="nMail" type="email" placeholder="you@chambers.in"></label>
+        <label class="check"><input type="checkbox" id="nAuto"> Send clients each new order automatically, where they agreed</label>
         <button>Save preferences</button>
-        <p class="muted">Automatic delivery and order fetching by CNR run on the LawSaathi server once it is connected to eCourts. Until then, alerts are built from your diary and sent from the buttons here.</p>
+        <p class="muted">Without a server, alerts are built from your diary and sent from the buttons here. Connected, the server sends them on WhatsApp by itself.</p>
       </form>
+      <div class="panel grid" id="srv">
+        <h3>WhatsApp alerts server</h3>
+        <div id="srvOff" class="grid">
+          <p class="muted">Connect your LawSaathi server to back up your matters, look up orders and next dates by CNR, and get alerts on WhatsApp by themselves.</p>
+          <label>Server address<input id="sUrl" type="url" placeholder="https://lawsaathi-advocate-api.example.workers.dev"></label>
+          <label>Your WhatsApp number<input id="sPhone" inputmode="tel" placeholder="98xxxxxxxx"></label>
+          <button type="button" id="sStart">Send login code</button>
+          <div id="sCodeRow" class="grid" hidden><label>Code from WhatsApp<input id="sCode" inputmode="numeric" autocomplete="one-time-code"></label><button type="button" id="sVerify">Connect</button></div>
+        </div>
+        <div id="srvOn" class="grid" hidden>
+          <p><b id="sWho"></b><br><span class="muted" id="sSync"></span></p>
+          <div class="row"><button type="button" class="sm" id="sSyncNow">Sync now</button><button type="button" class="alt sm" id="sTest">Send test digest</button><button type="button" class="alt sm" id="sOut">Disconnect</button></div>
+          <div id="sOutbox"></div>
+        </div>
+        <p class="muted" id="sMsg" role="status"></p>
+      </div>
       <div class="panel grid">
         <h3>Check orders on eCourts</h3>
         <p class="muted">Search by CNR to read the latest order, then record it against the matter.</p>
@@ -280,7 +298,7 @@ footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}
 </section>
 </main>
 
-<footer class="band"><div class="wrap">LawSaathi Advocate diary keeps your matters in this browser on this device. VC links and orders come from the courts' official websites.</div></footer>
+<footer class="band"><div class="wrap">LawSaathi Advocate diary keeps your matters in this browser on this device, and on your own server once you connect one. VC links and orders come from the courts' official websites.</div></footer>
 
 <!-- Dialogs -->
 <dialog id="dCase"><form id="fCase" method="dialog">
@@ -299,6 +317,7 @@ footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}
     <label>Appearing for<select id="fSide"><option>Petitioner</option><option>Respondent</option><option>Applicant</option><option>Accused</option><option>Complainant</option><option>Plaintiff</option><option>Defendant</option><option>Appellant</option></select></label>
     <label>Room VC link<input id="fVc" type="url" placeholder="https://"></label>
   </div>
+  <label class="check"><input type="checkbox" id="fOptin"> Client agreed to receive updates on WhatsApp</label>
   <label class="check"><input type="checkbox" id="fDisp"> Disposed</label>
   <div class="row"><button>Save case</button><button type="button" class="alt" data-close>Cancel</button><button type="button" class="alt" id="fDel" style="margin-left:auto;color:var(--tape)">Delete</button></div>
 </form></dialog>
@@ -572,7 +591,9 @@ const seed=()=>({
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.cases)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let edits=0,syncT=null;
+const save=()=>{S.dirty=true;edits++;persist();if(S.server?.token){clearTimeout(syncT);syncT=setTimeout(()=>sync(),1200)}};
 
 const loggedOn=(c,d)=>c.log.some(l=>l.d===d);
 const pending=()=>S.cases.filter(c=>!c.disposed&&c.next&&c.next<today()&&!loggedOn(c,c.next));
@@ -619,8 +640,8 @@ const viewCase=id=>{
  const c=S.cases.find(x=>x.id===id);if(!c)return;const link=roomLink(c),l=lastLog(c);
  $('#viewBody').innerHTML=`<div><div class="muted">${esc(c.no)}${c.cnr?' · CNR '+esc(c.cnr):''}</div><h2>${esc(c.title)}</h2></div>
  <div class="grid g2"><div><span class="muted">Court</span><br><b>${esc(courtLabel(c.court))}</b>${c.room?'<br>'+esc(c.room):''}${c.item?', item '+esc(c.item):''}</div><div><span class="muted">Next date</span><br><b>${esc(fmt(c.next,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><br>${esc(c.stage||'')}</div><div><span class="muted">Client</span><br><b>${esc(c.client||'–')}</b> (${esc(c.side||'')})</div></div>
- <div class="row">${link?`<a class="btn vc sm" href="${esc(link)}" target="_blank" rel="noopener">Join VC</a>`:''}<button class="sm" data-upd="${c.id}">Record hearing</button><a class="btn alt sm" href="${esc(wa(c.phone,clientMsg(c)))}" target="_blank" rel="noopener">Update client</a><button class="alt sm" data-edit="${c.id}">Edit</button><a class="btn alt sm" href="${statusSite[court(c.court).type]||'#'}" target="_blank" rel="noopener">eCourts status</a></div>
- <div><h3 style="margin-bottom:6px">Status log</h3>${c.log.length?[...c.log].reverse().map(l=>`<div class="log"><b>${esc(fmt(l.d))}</b>${esc(l.note)}${l.order?`<div class="muted">Order: ${/^https?:/.test(l.order)?`<a href="${esc(l.order)}" target="_blank" rel="noopener">view order</a>`:esc(l.order)}</div>`:''}${l.next?`<div class="muted">Next date: ${esc(fmt(l.next))}</div>`:''}</div>`).join(''):'<p class="muted">No hearings recorded yet.</p>'}</div>
+ <div class="row">${link?`<a class="btn vc sm" href="${esc(link)}" target="_blank" rel="noopener">Join VC</a>`:''}<button class="sm" data-upd="${c.id}">Record hearing</button>${S.server?.token?`<button class="alt sm" data-notify="${c.id}">Send client update</button>${c.cnr?`<button class="alt sm" data-check="${c.id}">Check eCourts now</button>`:''}`:`<a class="btn alt sm" href="${esc(wa(c.phone,clientMsg(c)))}" target="_blank" rel="noopener">Update client</a>`}<button class="alt sm" data-edit="${c.id}">Edit</button><a class="btn alt sm" href="${statusSite[court(c.court).type]||'#'}" target="_blank" rel="noopener">eCourts status</a></div>
+ <div><h3 style="margin-bottom:6px">Status log</h3>${c.log.length?[...c.log].reverse().map(l=>`<div class="log"><b>${esc(fmt(l.d))}${l.src==='ecourts'?' <span class="tag ok">from eCourts</span>':''}</b>${esc(l.note)}${l.order?`<div class="muted">Order: ${/^https?:/.test(l.order)?`<a href="${esc(l.order)}" target="_blank" rel="noopener">view order</a>`:esc(l.order)}</div>`:''}${l.next?`<div class="muted">Next date: ${esc(fmt(l.next))}</div>`:''}</div>`).join(''):'<p class="muted">No hearings recorded yet.</p>'}</div>
  <div class="row"><button class="alt" data-close>Close</button></div>`;
  $('#dView').showModal();
 };
@@ -634,11 +655,11 @@ const openCase=id=>{
  $('#fCaseH').textContent=editing?'Edit case':'Add case';
  $('#fCourt').innerHTML=courtOpts(editing?.court||'hc-del');
  F.forEach(k=>{if(k!=='court')$('#f'+k[0].toUpperCase()+k.slice(1)).value=editing?.[k]||(k==='side'?'Petitioner':'')});
- $('#fDisp').checked=!!editing?.disposed;$('#fDel').hidden=!editing;
+ $('#fDisp').checked=!!editing?.disposed;$('#fOptin').checked=!!editing?.clientOptIn;$('#fDel').hidden=!editing;
  $('#dView').close();$('#dCase').showModal();$('#fTitle').focus();
 };
 $('#fCase').addEventListener('submit',e=>{
- const o={};F.forEach(k=>o[k]=$('#f'+k[0].toUpperCase()+k.slice(1)).value.trim());o.disposed=$('#fDisp').checked;
+ const o={};F.forEach(k=>o[k]=$('#f'+k[0].toUpperCase()+k.slice(1)).value.trim());o.disposed=$('#fDisp').checked;o.clientOptIn=$('#fOptin').checked;
  if(editing)Object.assign(editing,o);else S.cases.push({id:uid(),log:[],...o});
  save();renderAll();toast('Case saved');
 });
@@ -696,9 +717,59 @@ const renderAlerts=()=>{
   x.act==='vc'&&roomLink(x.c)?`<a class="btn vc sm" href="${esc(roomLink(x.c))}" target="_blank" rel="noopener">Join VC</a>`:''
  }<button class="alt sm" data-view="${x.c.id}">Open</button></div></div>`).join(''):'<div class="empty">All caught up.</div>';
 };
-const N=['eve','order','miss','judg'];
+const N=['eve','order','miss','judg','auto'];
 const loadNotif=()=>{N.forEach(k=>$('#n'+k[0].toUpperCase()+k.slice(1)).checked=!!S.notif[k]);$('#nTime').value=S.notif.time||'';$('#nWa').value=S.notif.wa||'';$('#nMail').value=S.notif.mail||''};
-$('#notifForm').addEventListener('submit',e=>{e.preventDefault();N.forEach(k=>S.notif[k]=$('#n'+k[0].toUpperCase()+k.slice(1)).checked);S.notif.time=$('#nTime').value;S.notif.wa=$('#nWa').value.trim();S.notif.mail=$('#nMail').value.trim();save();renderToday();toast('Preferences saved')});
+const serverPrefs=()=>({eve:S.notif.eve,order:S.notif.order,miss:S.notif.miss,judg:S.notif.judg,autoClient:!!S.notif.auto,time:S.notif.time||'19:30'});
+$('#notifForm').addEventListener('submit',async e=>{e.preventDefault();N.forEach(k=>S.notif[k]=$('#n'+k[0].toUpperCase()+k.slice(1)).checked);S.notif.time=$('#nTime').value;S.notif.wa=$('#nWa').value.trim();S.notif.mail=$('#nMail').value.trim();persist();renderToday();
+ if(S.server?.token){try{await api('/api/me',{method:'PUT',body:{name:S.profile.name,email:S.notif.mail,prefs:serverPrefs()}});toast('Preferences saved on the server')}catch(err){toast(err.message)}}else toast('Preferences saved')});
+
+/* ---------- Server: login, sync, WhatsApp ---------- */
+const api=async(path,o={})=>{
+ const s=S.server||{},base=String(s.url||'').replace(/\/$/,'');
+ if(!/^https?:\/\//.test(base))throw new Error('Enter the server address');
+ let r;try{r=await fetch(base+path,{method:o.method||'GET',headers:{'Content-Type':'application/json',...(s.token?{Authorization:'Bearer '+s.token}:{})},body:o.body?JSON.stringify(o.body):undefined})}catch(e){throw new Error('Could not reach the server')}
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401&&s.token){s.token='';persist();renderServer()}
+ if(!r.ok)throw new Error(j.message||j.error||'Server error '+r.status);
+ return j;
+};
+const sMsg=m=>{$('#sMsg').textContent=m||''};
+const TPL_NAMES={hearing_digest:'Evening digest',order_update:'New order',missing_update:'No update reminder',client_update:'Client update',login_code:'Login code'};
+const renderServer=()=>{
+ const on=!!S.server?.token;$('#srvOff').hidden=on;$('#srvOn').hidden=!on;
+ $('#sUrl').value=S.server?.url||'';$('#sPhone').value=S.server?.phone||S.notif.wa||'';
+ if(on){$('#sWho').textContent='Connected as +'+S.server.phone;$('#sSync').textContent=S.server.syncedAt?'Last synced '+new Date(S.server.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not synced yet'}
+};
+let syncing=false;
+const sync=async(first)=>{
+ if(!S.server?.token||syncing)return;syncing=true;const mark=edits;
+ try{
+  let j;
+  if(first){j=await api('/api/state');if(!j.cases.length){j=await api('/api/state',{method:'PUT',body:{cases:S.cases}})}else toast(`Loaded ${j.cases.length} matters from the server`)}
+  else j=S.dirty?await api('/api/state',{method:'PUT',body:{cases:S.cases}}):await api('/api/state');
+  if(edits===mark){S.cases=j.cases;S.dirty=false}
+  S.server.syncedAt=j.synced_at;persist();renderAll();renderTList();renderServer();sMsg("");
+  renderOutbox();
+ }catch(e){sMsg(e.message)}finally{syncing=false}
+};
+const renderOutbox=async()=>{
+ try{const list=await api('/api/outbox');$('#sOutbox').innerHTML=list.length?'<p class="muted" style="margin-bottom:4px">Recent messages</p>'+list.slice(0,6).map(m=>`<div class="room"><span>${esc(TPL_NAMES[m.template]||m.template)} to +${esc(m.to_phone)}</span><span class="tag${m.status==='failed'?' red':m.status==='read'||m.status==='delivered'?' ok':''}" title="${esc(m.error||'')}">${esc(m.status)}</span></div>`).join(''):''}catch(e){}
+};
+$('#sStart').addEventListener('click',async()=>{
+ S.server={...(S.server||{}),url:$('#sUrl').value.trim(),phone:$('#sPhone').value.trim()};persist();
+ try{const j=await api('/api/login/start',{method:'POST',body:{phone:S.server.phone}});S.server.phone=j.phone;persist();$('#sCodeRow').hidden=false;$('#sCode').focus();sMsg(j.dev_code?'Development server: your code is '+j.dev_code:'Code sent on WhatsApp. It is valid for 10 minutes.')}catch(e){sMsg(e.message)}
+});
+$('#sVerify').addEventListener('click',async()=>{
+ try{const j=await api('/api/login/verify',{method:'POST',body:{phone:S.server.phone,code:$('#sCode').value.trim(),name:S.profile.name}});
+  S.server.token=j.token;S.server.phone=j.user.phone;persist();$('#sCode').value='';$('#sCodeRow').hidden=true;renderServer();
+  await api('/api/me',{method:'PUT',body:{name:S.profile.name,email:S.notif.mail||'',prefs:serverPrefs()}}).catch(()=>{});
+  await sync(true);toast('Connected')}catch(e){sMsg(e.message)}
+});
+$('#sSyncNow').addEventListener('click',()=>sync());
+$('#sTest').addEventListener('click',async()=>{try{const j=await api('/api/test-message',{method:'POST'});sMsg(j.status==='dry-run'?'Server is in test mode: the message was recorded, not sent.':'Test digest sent on WhatsApp.');renderOutbox()}catch(e){sMsg(e.message)}});
+$('#sOut').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'})}catch(e){}S.server.token='';persist();renderServer();renderAll();sMsg('Disconnected. Your matters stay on this device.')});
+const checkCase=async id=>{try{const j=await api(`/api/cases/${encodeURIComponent(id)}/check`,{method:'POST'});if(j.changed){const i=S.cases.findIndex(c=>c.id===id);if(i>=0)S.cases[i]=j.case;persist();renderAll();viewCase(id);toast('New order found on eCourts')}else toast('Nothing new on eCourts yet')}catch(e){toast(e.message)}};
+const notifyClient=async id=>{try{if(S.dirty)await sync();const j=await api(`/api/cases/${encodeURIComponent(id)}/notify-client`,{method:'POST'});toast(j.status==='dry-run'?'Recorded (server in test mode)':'Update sent to client');renderOutbox()}catch(e){toast(e.message)}};
 
 /* ---------- Templates ---------- */
 let tSel='adj';const tVals={};
@@ -740,9 +811,11 @@ $('#fJ').addEventListener('submit',()=>{S.userJ.unshift({id:'u'+uid(),mine:true,
 
 /* ---------- Events ---------- */
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-upd],[data-view],[data-edit],[data-close],[data-tab],[data-addroom],[data-delroom],[data-t],[data-copyj],[data-delj]');if(!b)return;
+ const b=e.target.closest('[data-check],[data-notify],[data-upd],[data-view],[data-edit],[data-close],[data-tab],[data-addroom],[data-delroom],[data-t],[data-copyj],[data-delj]');if(!b)return;
  const d=b.dataset;
- if(d.upd)openUpd(d.upd);
+ if(d.check)checkCase(d.check);
+ else if(d.notify)notifyClient(d.notify);
+ else if(d.upd)openUpd(d.upd);
  else if(d.view)viewCase(d.view);
  else if(d.edit)openCase(d.edit);
  else if('close' in d)b.closest('dialog').close();
@@ -764,7 +837,8 @@ $('#copyDigest').addEventListener('click',async()=>{try{await navigator.clipboar
 
 const renderAll=()=>{$('#who').textContent=S.profile.name;renderToday();renderCases();renderVC();renderAlerts()};
 $('#cCourt').innerHTML='<option value="">All courts</option>'+courtOpts('');
-loadNotif();renderAll();renderTList();renderTFields();renderJ();route();
+loadNotif();renderAll();renderTList();renderTFields();renderJ();route();renderServer();
+if(S.server?.token){sync();setInterval(()=>{if(document.visibilityState==='visible')sync()},10*60*1000)}
 }
 </script>
 </body>

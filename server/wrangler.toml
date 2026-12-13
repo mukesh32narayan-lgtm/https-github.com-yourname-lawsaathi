@@ -1,0 +1,28 @@
+name = "lawsaathi-advocate-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lawsaathi-advocate"
+# Run `npx wrangler d1 create lawsaathi-advocate` and paste the id it prints.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Every 30 minutes: evening digests, morning "no update" reminders, eCourts order checks.
+[triggers]
+crons = ["*/30 * * * *"]
+
+[vars]
+# mock = test data, http = a licensed case-status API (see README), off = no checks
+ECOURTS_PROVIDER = "mock"
+# 1 = write messages to the outbox table instead of sending them
+WHATSAPP_DRY_RUN = "1"
+WHATSAPP_API_VERSION = "v24.0"
+WHATSAPP_LANG = "en"
+# Comma-separated origins allowed to call the API, or *
+ALLOWED_ORIGINS = "https://mukesh32narayan-lgtm.github.io"
+# Optional comma-separated list of phone numbers allowed to sign in (empty = anyone)
+ALLOWED_PHONES = ""
+CHECK_BATCH = "20"
+# 1 only for local development: returns login codes in the API response
+DEV_MODE = "0"
