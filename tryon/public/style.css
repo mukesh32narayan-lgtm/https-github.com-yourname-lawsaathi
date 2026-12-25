@@ -1,0 +1,59 @@
+:root{color-scheme:light;--berry:#8f1440;--deep:#6d0c2f;--ink:#2b0a17;--blush:#ffe3e0;--gold:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--berry);color:#fff;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(16px,3vw,36px) clamp(16px,4vw,48px);display:grid;gap:20px clamp(20px,3vw,40px);
+  grid-template:"head" "inputs" "stage" "controls"/minmax(0,1fr)}
+header{grid-area:head}.inputs{grid-area:inputs}.stage{grid-area:stage}.controls{grid-area:controls}
+h1,h2,b,button{font-family:Gabarito,Figtree,system-ui,sans-serif}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+header p{margin:0;max-width:46ch}
+.hint{font-size:14px;line-height:1.4;margin:8px 0;color:#ffd9dd}
+.inputs,.controls{display:flex;flex-direction:column;gap:14px}
+.inputs .hint{margin:0}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--blush);color:var(--ink);border-radius:14px;padding:10px 12px 12px;cursor:pointer}
+.tile.over{outline:3px dashed var(--gold);outline-offset:3px}
+.tile .thumb{height:clamp(110px,16vw,170px);display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);margin-bottom:8px}
+.tile img{width:100%;height:100%;object-fit:contain}
+.tile b{font-size:18px;line-height:1.2}.tile .hint{color:#7b2740}
+.tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--gold);color:var(--ink);border-radius:14px;padding:12px 14px;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--berry)}
+
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;font-weight:600}
+.seg{display:flex;background:var(--deep);border-radius:12px;padding:4px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;padding:4px 6px;border-radius:9px;font-size:15px;font-weight:600;text-align:center;line-height:1.15}
+.seg :checked+span{background:#fff;color:var(--ink)}
+
+.samples{display:flex;gap:10px}
+.samples button{flex:0 1 76px;height:76px;padding:8px;background:var(--deep)}
+.samples img{width:100%;height:100%;object-fit:contain;display:block}
+.samples button[aria-pressed=true]{outline:3px solid var(--gold)}
+
+.stage{text-align:center}
+.mirror{position:relative;display:inline-block;border:10px solid #fff;border-radius:22px;background:var(--blush);box-shadow:0 18px 0 -6px var(--deep);line-height:0;overflow:hidden;max-width:100%}
+#view,#aiView{display:block;max-width:100%;max-height:min(76vh,860px);width:auto;height:auto}
+#handles{position:absolute;inset:0;width:100%;height:100%}
+#handles.on{touch-action:none;cursor:crosshair}#handles.move{cursor:move}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:#2b0a17cc;padding:24px}
+.cover p{margin:0;max-width:26ch;font:600 20px/1.35 Gabarito,sans-serif}
+#status{margin:22px auto 0;max-width:52ch;min-height:1.5em}
+#status.bad{background:var(--gold);color:var(--ink);border-radius:12px;padding:10px 14px}
+
+button{min-height:46px;border:0;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:600;background:var(--deep);color:#fff;cursor:pointer}
+button.main{background:var(--gold);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+#aiBox .main{width:100%;font-size:18px;min-height:54px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.row{display:grid;grid-template-columns:4.6em 1fr;align-items:center;min-height:44px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:pointer}
+:focus-visible,.tile:focus-within:has(:focus-visible),.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+
+@media(min-width:680px){main{grid-template:"head head" auto "inputs stage" auto "controls stage" 1fr/minmax(0,300px) minmax(0,1fr)}}
+@media(min-width:1040px){main{grid-template:"head stage controls" auto "inputs stage controls" 1fr/minmax(0,300px) minmax(0,1fr) minmax(0,290px)}.controls{padding-top:8px}}
