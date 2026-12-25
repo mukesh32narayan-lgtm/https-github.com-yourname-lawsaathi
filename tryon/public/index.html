@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try it on</title>
+<meta name="claude:search" content="A virtual fitting room, also called a virtual try-on or dress-up tool. A person adds a photo of themselves and a photo of a cloth, sees the cloth placed on their body in a mirror, adjusts the fit, and saves the picture. Deep berry background with a large white-framed mirror.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Add your photo and a photo of any cloth, and see how it looks on you.">
+<meta name="theme-color" content="#8f1440">
+<link rel="icon" href="samples/tshirt.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Try it on</h1>
+    <p>Add your photo and a photo of any cloth, and see how it looks on you.</p>
+  </header>
+
+  <section class="inputs" aria-label="Your photos">
+    <div class="tiles">
+      <label class="tile" id="personTile">
+        <input type="file" id="person" accept="image/*">
+        <span class="thumb"><img id="personThumb" src="samples/person.svg" alt=""></span>
+        <b>Your photo</b><span class="hint" id="personHint">Example shown. Tap to add yours</span>
+      </label>
+      <label class="tile" id="clothTile">
+        <input type="file" id="cloth" accept="image/*">
+        <span class="thumb"><img id="clothThumb" src="samples/kurta.svg" alt=""></span>
+        <b>The cloth</b><span class="hint" id="clothHint">Example shown. Tap to add yours</span>
+      </label>
+    </div>
+    <label class="check" id="consentRow" hidden>
+      <input type="checkbox" id="consent">
+      <span>This is me, or someone who agreed to this, and everyone in the photo is 18 or older.</span>
+    </label>
+    <fieldset>
+      <legend>What is it?</legend>
+      <div class="seg">
+      <label><input type="radio" name="kind" id="kindTop" value="top"><span>Top</span></label>
+      <label><input type="radio" name="kind" id="kindBottom" value="bottom"><span>Bottom</span></label>
+      <label><input type="radio" name="kind" id="kindFull" value="full" checked><span>Full outfit</span></label>
+      </div>
+    </fieldset>
+    <p class="hint" id="samplesLabel">No cloth photo handy? Try one of these.</p>
+    <div class="samples" role="group" aria-labelledby="samplesLabel">
+      <button type="button" data-sample="kurta" data-kind="full"><img src="samples/kurta.svg" alt="Green kurta"></button>
+      <button type="button" data-sample="tshirt" data-kind="top"><img src="samples/tshirt.svg" alt="Yellow T-shirt"></button>
+      <button type="button" data-sample="trousers" data-kind="bottom"><img src="samples/trousers.svg" alt="Blue trousers"></button>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Mirror">
+    <div class="mirror" id="mirror">
+      <canvas id="view" width="900" height="1200" role="img" aria-label="Preview of the cloth on the person"></canvas>
+      <canvas id="handles" width="900" height="1200" tabindex="0" aria-label="Fit area. In Move, use arrow keys to move the cloth and plus or minus to resize it."></canvas>
+      <img id="aiView" alt="Realistic picture of you wearing the cloth" hidden>
+      <div class="cover" id="cover" hidden><p id="coverText"></p></div>
+    </div>
+    <p id="status" role="status">Example. Add your own photo to begin.</p>
+  </section>
+
+  <section class="controls" aria-label="Fit and save">
+    <div id="aiBox" hidden>
+      <button type="button" class="main" id="makeAi">Make a realistic photo</button>
+      <p class="hint">Sends both photos to FASHN, an outside AI service, to make the picture. Takes about 10 seconds.</p>
+      <div class="seg" id="which" hidden>
+        <label><input type="radio" name="which" id="whichAi" value="ai"><span>Realistic</span></label>
+        <label><input type="radio" name="which" id="whichQuick" value="quick" checked><span>Quick preview</span></label>
+      </div>
+    </div>
+    <div id="fit">
+      <h2>Adjust the fit</h2>
+      <div class="seg" role="radiogroup" aria-label="Tool">
+        <label><input type="radio" name="tool" id="toolView" value="view" checked><span>Look</span></label>
+        <label><input type="radio" name="tool" id="toolMove" value="move"><span>Move</span></label>
+        <label><input type="radio" name="tool" id="toolErase" value="erase"><span>Erase</span></label>
+        <label><input type="radio" name="tool" id="toolRestore" value="restore"><span>Restore</span></label>
+      </div>
+      <p class="hint" id="toolHint"></p>
+      <label class="row" id="brushRow" hidden><span>Brush</span><input type="range" id="brush" min="1" max="12" step=".5" value="4"></label>
+      <label class="row"><span>Width</span><input type="range" id="sx" min="50" max="180" value="100"></label>
+      <label class="row"><span>Length</span><input type="range" id="sy" min="50" max="180" value="100"></label>
+      <label class="row"><span>Tilt</span><input type="range" id="turn" min="-45" max="45" value="0"></label>
+      <label class="row" id="cutRow"><span>Cut-out</span><input type="range" id="cut" min="0" max="140" value="38"></label>
+      <div class="pair">
+        <button type="button" id="undo" disabled>Undo</button>
+        <button type="button" id="reset">Reset fit</button>
+      </div>
+    </div>
+    <div class="pair">
+      <button type="button" id="compare" aria-pressed="false">Show before</button>
+      <button type="button" class="main" id="save">Save picture</button>
+    </div>
+    <p class="hint" id="privacy">The quick preview is made on your device. Your photos are not uploaded for it.</p>
+  </section>
+</main>
+<script src="vendor/pose/pose.js" defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
