@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Face pulse check</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Estimate your heart rate with the front camera, and keep it beside your thermometer reading. Video never leaves your phone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4122f'/%3E%3Cpath d='M4 17h6l3-8 5 15 3-7h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190c0f);--ink:light-dark(#22090e,#fbeeee);--soft:light-dark(#6b4a50,#cfb1b5);--tint:light-dark(#fdeced,#2c141a);--rule:light-dark(#ecd0d3,#4a262e);--red:#c4122f;--hot:light-dark(#b00f29,#ff8d99)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Anek Latin",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{width:min(1120px,100%);margin:auto;padding-inline:max(16px,env(safe-area-inset-left))}
+header{padding-block:20px 16px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft)}
+main{display:grid;gap:36px 40px;padding-bottom:40px}
+#cam{position:relative;background:#3a0a14;color:#fff;border-radius:20px;overflow:hidden;aspect-ratio:3/4;max-height:74vh;width:100%}
+#cam video,#cam #over{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#guide{position:absolute;inset:0;width:100%;height:100%}
+#say{position:absolute;inset:auto 0 0;padding:44px 18px 16px;background:linear-gradient(transparent,#1c0308e6 45%);font-weight:600;font-size:19px;line-height:1.3}
+#say small{display:block;font-weight:400;font-size:15px}
+#bar{height:8px;border-radius:4px;background:#ffffff40;margin-top:10px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#fff}
+#wave{display:block;width:100%;height:64px;margin-top:10px;color:var(--hot)}
+button,input,select{font:inherit;min-height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:8px 14px}
+button{cursor:pointer;font-weight:600}
+button.main{background:var(--red);border-color:var(--red);color:#fff;width:100%;font-size:19px;min-height:54px;margin-top:10px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.big{font-size:76px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.big small{font-size:22px;font-weight:600}
+section+section{margin-top:28px;padding-top:26px;border-top:1px solid var(--rule)}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}#temp{width:120px}label{display:grid;font-size:15px;gap:4px}form button{align-self:end}
+#log{list-style:none;margin:10px 0;padding:0}
+#log li{display:grid;grid-template-columns:1fr auto auto 46px;gap:14px;align-items:center;border-bottom:1px solid var(--rule);padding:6px 0;font-variant-numeric:tabular-nums}
+#log b{white-space:nowrap}#log button{padding:0;border:0;font-size:22px;background:none;color:var(--soft)}
+ul.tips{padding-left:20px;margin:0}
+footer{background:var(--tint);width:100%;padding-block:24px 36px}footer p{margin-inline:auto;max-width:1088px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+</style>
+</head>
+<body>
+<header><h1>Face pulse check</h1><p class="soft" style="margin:6px 0 0">Your front camera estimates heart rate from tiny colour changes in your face.</p></header>
+<main>
+<div>
+  <div id="cam">
+    <video id="video" playsinline muted></video><canvas id="over"></canvas>
+    <svg id="guide" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="150" cy="180" rx="84" ry="112" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 8"/></svg>
+    <div id="say"><span id="msg" role="status">Sit facing a window or lamp</span><small id="sub">Hold the phone steady, about 40 cm away</small><div id="bar"><i id="fill"></i></div></div>
+  </div>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <button id="go" class="main">Start 30-second check</button>
+</div>
+<div>
+  <section>
+    <h2>Heart rate</h2>
+    <div class="big"><span id="bpm">--</span> <small>bpm</small></div>
+    <p id="note" class="soft" style="margin-top:8px">No reading yet. Most resting adults are between 60 and 100.</p>
+  </section>
+  <section>
+    <h2>Body temperature</h2>
+    <p>A phone camera cannot sense heat, so this app won't guess a temperature from your face. Measure with a thermometer and enter it here to keep both together.</p>
+    <form id="tform">
+      <label for="temp">Thermometer reading<input id="temp" type="number" inputmode="decimal" step="0.1" required></label>
+      <label for="unit">Unit<select id="unit"><option value="F">°F</option><option value="C">°C</option></select></label>
+      <button>Save</button>
+    </form>
+    <p id="tnote" class="soft" role="status"></p>
+  </section>
+  <section>
+    <h2>Saved readings</h2>
+    <p id="none" class="soft">Readings you take appear here. They are stored only in this browser.</p>
+    <ul id="log"></ul>
+    <button id="copy" hidden>Copy for my doctor</button>
+  </section>
+  <section>
+    <h2>For a clear reading</h2>
+    <ul class="tips"><li>Rest for two minutes first.</li><li>Use steady light on your face, with no bright window behind you.</li><li>Stay still and don't talk.</li><li>Keep hair, mask and glasses glare off your forehead and cheeks.</li></ul>
+  </section>
+</div>
+</main>
+<footer><p><b>This is an estimate, not a medical device.</b> Don't use it to diagnose illness or change treatment. For chest pain, fainting or trouble breathing, get emergency help now (112 in India), whatever the app shows.</p><p>Video is processed on your device. It is never recorded or uploaded.</p></footer>
+<script type="module">
+import { analyse, pos, resample, peak } from './pulse.mjs';
+const $ = id => document.getElementById(id), SECS = 30;
+const video = $('video'), over = $('over'), octx = over.getContext('2d');
+const small = document.createElement('canvas'); small.width = small.height = 32;
+const sctx = small.getContext('2d', { willReadFrequently: true });
+const say = (a, b = '') => { $('msg').textContent !== a && ($('msg').textContent = a); $('sub').textContent = b; };
+
+/* ---------- face finder: loads once, on the first start ---------- */
+const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+let finder;
+const loadFinder = () => finder ??= (async () => {
+  const { FaceDetector, FilesetResolver } = await import(CDN + '/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(CDN + '/wasm');
+  return FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: new URL('face.tflite', location.href).href }, runningMode: 'VIDEO' });
+})().catch(e => { finder = undefined; throw e; });
+
+/* ---------- measuring ---------- */
+let run = 0, stream, samples = [], box, seen = 0, looked = 0, drawn = 0, lock;
+
+// Forehead and both cheeks, as fractions of the detected face box.
+const PATCHES = [[.28, .02, .44, .16], [.14, .5, .2, .22], [.66, .5, .2, .22]];
+const rects = b => PATCHES.map(([x, y, w, h]) => [b.x + x * b.w, b.y + y * b.h, w * b.w, h * b.h]);
+
+function colour(b) {
+  let r = 0, g = 0, bl = 0, n = 0;
+  for (const q of rects(b)) {
+    sctx.drawImage(video, ...q, 0, 0, 32, 32);
+    const d = sctx.getImageData(0, 0, 32, 32).data;
+    for (let i = 0; i < d.length; i += 4) {
+      const hi = Math.max(d[i], d[i + 1], d[i + 2]);
+      if (hi > 250 || hi < 25) continue;            // glare or shadow
+      r += d[i]; g += d[i + 1]; bl += d[i + 2]; n++;
+    }
+  }
+  return n > 900 ? { r: r / n, g: g / n, b: bl / n } : null;
+}
+
+function restart(a, b) { samples = []; $('fill').style.width = 0; say(a, b); }
+
+function frame(id, det, now) {
+  if (id !== run) return;
+  next(id, det);
+  const W = video.videoWidth, H = video.videoHeight;
+  if (!W) return;
+  if (over.width !== W || over.height !== H) { over.width = W; over.height = H; box = null; }
+  if (now - looked > 200) {
+    looked = now;
+    const f = det.detectForVideo(video, now).detections
+      .map(d => d.boundingBox).sort((a, b) => b.width - a.width)[0];
+    if (f) {
+      const n = { x: f.originX, y: f.originY, w: f.width, h: f.height };
+      const jump = box ? Math.hypot(n.x + n.w / 2 - box.x - box.w / 2, n.y + n.h / 2 - box.y - box.h / 2) / box.w : 1;
+      seen = now;
+      if (jump > .3) { box = n; restart('Hold still', 'Starting when your face is steady'); }
+      else for (const k in n) box[k] += .3 * (n[k] - box[k]);
+    }
+  }
+  octx.clearRect(0, 0, W, H);
+  if (!box || now - seen > 1000) { box = null; restart('Looking for your face', 'Bring your whole face into the oval'); return; }
+  if (box.w < Math.min(W, H) * .2) { restart('Move closer', 'Your face should fill the oval'); return; }
+  octx.strokeStyle = '#fff'; octx.lineWidth = Math.max(2, W / 320);
+  for (const q of rects(box)) octx.strokeRect(...q);
+  const c = colour(box);
+  if (!c) { restart('The light is too dark or too bright', 'Face a lamp or window with even light'); return; }
+  samples.push({ t: now, ...c });
+  const s = (now - samples[0].t) / 1000;
+  $('fill').style.width = Math.min(100, s / SECS * 100) + '%';
+  if (now - drawn > 500 && s > 3) {
+    drawn = now;
+    const h = pos(resample(samples.slice(-300)));
+    wave(h);
+    const p = peak(h);
+    say('Measuring, stay still', `${Math.max(0, Math.ceil(SECS - s))} seconds left` + (s > 12 && p.quality > .5 ? `, around ${Math.round(p.bpm)} so far` : ''));
+  } else if (s <= 3) say('Measuring, stay still', `${SECS} seconds left`);
+  if (s >= SECS) finish();
+}
+const next = (id, det) => video.requestVideoFrameCallback
+  ? video.requestVideoFrameCallback(t => frame(id, det, t))
+  : requestAnimationFrame(t => frame(id, det, t));
+
+function finish() {
+  const a = analyse(samples); stop();
+  if (!a.ok) {
+    $('bpm').textContent = '--';
+    $('note').textContent = a.reason === 'fps'
+      ? 'The camera ran too slowly for a reading. Add more light, close other apps and try again.'
+      : 'The pulse was not clear enough, so no number is shown. Add steady light, stay still and try again.';
+    say('No clear reading', 'Try again with more light'); return;
+  }
+  $('bpm').textContent = a.bpm;
+  $('note').textContent = a.bpm < 50 || a.bpm > 110
+    ? 'This is outside the usual resting range. Rest, repeat it, and check with a finger on your wrist or an oximeter. If it is confirmed or you feel unwell, contact a doctor.'
+    : 'Estimate for right now. Most resting adults are between 60 and 100.';
+  say(`About ${a.bpm} bpm`, 'Saved below'); add({ bpm: a.bpm });
+}
+
+function stop() {
+  run++; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
+  lock?.release?.().catch(() => {}); lock = null;
+  octx.clearRect(0, 0, over.width, over.height);
+  $('guide').style.display = ''; $('go').textContent = 'Start 30-second check'; $('fill').style.width = 0;
+}
+
+$('go').onclick = async () => {
+  if (stream || $('go').dataset.busy) { stop(); delete $('go').dataset.busy; say('Stopped', 'Start again when you are ready'); return; }
+  const id = ++run; $('go').dataset.busy = 1; $('go').textContent = 'Cancel'; box = null; samples = []; $('bpm').textContent = '--';
+  $('note').textContent = 'Measuring now.';
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw { name: 'Insecure' };
+    say('Allow the camera', 'Your browser will ask for permission');
+    const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+    if (id !== run) { s.getTracks().forEach(t => t.stop()); return; }
+    stream = s; video.srcObject = s; await video.play();
+    s.getVideoTracks()[0].onended = () => { if (stream === s) { stop(); $('note').textContent = 'The camera stopped before the check finished.'; say('Camera stopped', 'Start again when you are ready'); } };
+    say('Getting ready', 'The first start downloads about 10 MB');
+    const det = await loadFinder().catch(() => { throw { name: 'Finder' }; });
+    if (id !== run) return;
+    navigator.wakeLock?.request('screen').then(l => id === run ? lock = l : l.release()).catch(() => {});
+    $('guide').style.display = 'none'; next(id, det);
+  } catch (e) {
+    if (id !== run) return;
+    stop(); $('note').textContent = 'No reading yet.';
+    const [a, b] = { NotAllowedError: ['Camera is blocked', 'Allow the camera for this site in your browser settings, then try again'],
+      NotFoundError: ['No camera found', 'Open this page on a phone or a laptop with a camera'],
+      NotReadableError: ['Camera is busy', 'Close other apps that use the camera and try again'],
+      Insecure: ['Camera is not available here', 'Open this page through its https:// address'],
+      Finder: ['Could not load the face finder', 'Check your internet connection and try again'] }[e.name] || ['Could not start the camera', 'Reload the page and try again'];
+    say(a, b);
+  } finally { if (id === run || !stream) delete $('go').dataset.busy; }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { stop(); $('note').textContent = 'Stopped because the page was hidden.'; say('Stopped', 'Keep this page open during the check'); } });
+
+function wave(h) {
+  const c = $('wave'), k = devicePixelRatio || 1, W = c.width = c.clientWidth * k, H = c.height = c.clientHeight * k, x = c.getContext('2d');
+  // light smoothing, for display only
+  const s = h.map((_, i) => { const w = h.slice(Math.max(0, i - 2), i + 3); return w.reduce((a, b) => a + b, 0) / w.length; }).slice(-240);
+  const top = Math.max(...s.map(Math.abs)) || 1;
+  x.strokeStyle = getComputedStyle(c).color; x.lineWidth = 2.5 * k; x.lineJoin = 'round'; x.beginPath();
+  s.forEach((v, i) => x.lineTo(i / (s.length - 1) * W, H / 2 - v / top * H * .44)); x.stroke();
+}
+
+/* ---------- saved readings ---------- */
+let log = [];
+try { const v = JSON.parse(localStorage.getItem('pulse-log')); if (Array.isArray(v)) log = v; } catch {}
+const when = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const deg = e => e.temp == null ? '' : `${e.temp.toFixed(1)} °${e.unit}`;
+const beat = e => e.bpm == null ? '' : `${e.bpm} bpm`;
+function save() { try { localStorage.setItem('pulse-log', JSON.stringify(log)); } catch {} show(); }
+// A pulse and a temperature taken within 15 minutes share one row.
+function add(v) {
+  const l = log[0], key = 'bpm' in v ? 'bpm' : 'temp';
+  if (l && l[key] == null && Date.now() - l.t < 9e5) Object.assign(l, v); else log.unshift({ t: Date.now(), ...v });
+  log = log.slice(0, 200); save();
+}
+function show() {
+  $('none').hidden = log.length > 0; $('copy').hidden = !log.length;
+  $('log').replaceChildren(...log.map((e, i) => {
+    const li = document.createElement('li');
+    const cell = (tag, text) => { const n = document.createElement(tag); n.textContent = text; li.append(n); return n; };
+    cell('span', when(e.t)); cell('b', beat(e)); cell('b', deg(e));
+    const x = cell('button', '×'); x.setAttribute('aria-label', `Delete reading from ${when(e.t)}`);
+    x.onclick = () => { log.splice(i, 1); save(); };
+    return li;
+  }));
+}
+$('copy').onclick = async () => {
+  const text = 'Heart rate is a camera estimate; temperature is from a thermometer.\n' + log.map(e => [when(e.t), beat(e), deg(e)].filter(Boolean).join(', ')).join('\n');
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copying is blocked here'; }
+  setTimeout(() => $('copy').textContent = 'Copy for my doctor', 2000);
+};
+$('tform').onsubmit = ev => {
+  ev.preventDefault();
+  const temp = +$('temp').value, unit = $('unit').value, c = unit === 'F' ? (temp - 32) / 1.8 : temp;
+  if (c < 30 || c > 45) { $('tnote').textContent = `${temp} °${unit} is not a likely body temperature. Check the number and the unit.`; return; }
+  $('tnote').textContent = c >= 37.995 ? 'Saved. 38 °C (100.4 °F) or higher usually counts as a fever. Contact a doctor if it is very high, lasts more than three days, or the person is a baby or frail.'
+    : c < 35 ? 'Saved. Below 35 °C (95 °F) is dangerously low. Measure again now, and get medical help if it is confirmed.'
+    : 'Saved. This is below the usual fever level of 38 °C (100.4 °F).';
+  add({ temp, unit }); $('temp').value = '';
+};
+show();
+</script>
+</body>
+</html>
